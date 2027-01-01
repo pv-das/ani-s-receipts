@@ -1,0 +1,4 @@
+# Backups and receipt lists hold patient details: never commit them
+Receipt-backup-*.json
+Receipt-list*.csv
+*.pdf

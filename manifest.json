@@ -1,0 +1,1 @@
+{"name": "Ani's Clinic receipt maker", "short_name": "Receipts", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0a3c9f", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
