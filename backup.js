@@ -1,7 +1,7 @@
 /* Automatic backup of receipts and bills to a PRIVATE GitHub repository.
    The access key is typed in on the phone and kept only in that browser. Never put a key in this file. */
 {
-const $=i=>document.getElementById(i),C='anis-cloud-v1',FILE='backup.json';
+const $=i=>document.getElementById(i),C='anis-cloud-v1',FILE='backup.json',REPO='pv-das/ani-backup';
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(C))}catch{return null}},save=c=>c?localStorage.setItem(C,JSON.stringify(c)):localStorage.removeItem(C);
 const patch=o=>{const c=cfg();if(c)save({...c,...o})};
 const fail=(why,text)=>Object.assign(new Error(text),{why});
@@ -57,8 +57,7 @@ async function restore(){
   running=false;show();if(done){patch({dirty:true});await sync(true)}
 }
 async function connect(){
-  const repo=$('crepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/(\.git)?\/*$/,''),key=$('ckey').value.trim(),m=$('cmsg');
-  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){m.textContent='Please enter the backup folder as owner/name.';return}
+  const repo=REPO,key=$('ckey').value.trim(),m=$('cmsg');
   if(!key){m.textContent='Please paste the backup key.';return}
   if(running)return;$('cgo').disabled=true;m.textContent='Checking…';
   try{await checkRepo({repo,key});save({repo,key,device:crypto.randomUUID?.()||String(Math.random()),dirty:true});$('ckey').value='';await sync()}
@@ -69,8 +68,10 @@ function show(busy){
   const c=cfg(),when=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   $('coff').hidden=!!c;$('con').hidden=!c;
   $('cmsg').textContent=!c?'Automatic backup is off.':busy||(c.err?c.err.text:c.dirty?'Waiting to send…':'Everything is backed up.')+(c.last?' Last backup: '+when(c.last)+'.':'');
-  if(c)$('cname').textContent=c.repo;
-  const bad=c?.err&&c.err.why!=='offline';$('cwarn').hidden=!bad||!!busy;$('cwarn').querySelector('span').textContent=bad?'Backup is not working. '+c.err.text:'';
+  const bad=c?.err&&c.err.why!=='offline';
+  /* Once a backup has really arrived, hide the key, the buttons and the manual backup. They come back only if the backup stops working. */
+  const done=!!c?.last&&!bad;if(done){$('con').hidden=true;$('cmsg').textContent='Backup is on. '+$('cmsg').textContent}
+  $('bak').parentElement.hidden=$('where').hidden=done;$('cwarn').hidden=!bad||!!busy;$('cwarn').querySelector('span').textContent=bad?'Backup is not working. '+c.err.text:'';
 }
 $('cgo').onclick=connect;$('cnow').onclick=()=>{patch({dirty:true,err:null});sync()};$('cres').onclick=restore;
 $('coffb').onclick=()=>{if(running)return;save(null);show();$('cmsg').textContent='Backup is off and the key was removed from this phone. The records stay here and in the backup folder.'};

@@ -66,8 +66,8 @@ nav{display:flex;gap:8px;flex-basis:100%}nav a{color:#fff;text-decoration:none;f
 <div class="row"><button type="button" id="csv">Download list for Excel</button></div>
 <div class="row"><button type="button" id="bak">Save backup</button><button type="button" id="resb">Load backup</button><input id="resf" type="file" accept=".json,application/json" hidden></div><p id="where"></p>
 <div id="cbox"><h3>Automatic backup</h3><p id="cmsg" role="status"></p>
-<div id="coff"><p>Paste the backup key and tap the button. After each save, a copy of all receipts and bills goes to a private online folder on GitHub. Whoever owns that folder can read the patient details.</p><div class="row"><label>Backup key<input id="ckey" type="password" maxlength="300" autocomplete="off"></label><button type="button" id="cgo">Turn on backup</button></div><details><summary>Backup folder</summary><div class="row"><label>Folder name<input id="crepo" value="pv-das/ani-backup" maxlength="140" placeholder="owner/name" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></details></div>
-<div id="con" hidden><p>Backup folder: <b id="cname"></b></p><div class="row"><button type="button" id="cnow">Back up now</button><button type="button" id="cres">Restore</button><button type="button" id="coffb">Turn off and remove key</button></div></div></div></details>
+<div id="coff"><p>Paste the backup key and tap the button. After each save, a copy of all receipts and bills goes to a private online folder on GitHub. Whoever owns that folder can read the patient details.</p><div class="row"><label>Backup key<input id="ckey" type="password" maxlength="300" autocomplete="off"></label><button type="button" id="cgo">Turn on backup</button></div></div>
+<div id="con" hidden><div class="row"><button type="button" id="cnow">Back up now</button><button type="button" id="cres">Restore</button><button type="button" id="coffb">Turn off and remove key</button></div></div></div></details>
 </div></section>
 <script>{
 const $=i=>document.getElementById(i),START=1;
