@@ -11,12 +11,12 @@ async function api(c,path,o={}){
   let r;try{r=await fetch('https://api.github.com/repos/'+c.repo+path,{cache:'no-store',...o,headers:{Authorization:'Bearer '+c.key,Accept:o.accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}
   catch{throw fail('offline','No internet. The backup will be sent when the phone is online and this page is open.')}
   if(r.ok||o.pass?.includes(r.status))return r;
-  if(r.status===401)throw fail('key','The GitHub key has expired or was deleted. Tap "Turn off and remove key" below, then add a new key.');
-  if(r.status===403||r.status===429){if(r.headers.get('x-ratelimit-remaining')==='0'||r.status===429)throw fail('offline','GitHub is busy. The backup will be tried again later.');throw fail('key','The GitHub key is not allowed to do this. It needs "Contents: Read and write" for this repository.')}
-  if(r.status===404)throw fail('key','The repository was not found. Check its name, and that the key was made for it.');
-  throw fail('offline','GitHub did not accept the backup (error '+r.status+'). It will be tried again later.');
+  if(r.status===401)throw fail('key',cfg()?'The backup key is wrong, has expired or was deleted. Tap "Turn off and remove key" below, then add a new key.':'The backup key is not right. Copy the whole key and paste it again.');
+  if(r.status===403||r.status===429){if(r.headers.get('x-ratelimit-remaining')==='0'||r.status===429)throw fail('offline','The backup service is busy. The backup will be tried again later.');throw fail('key','The backup key is not allowed to save. Its owner needs to set "Contents" to "Read and write" on GitHub.')}
+  if(r.status===404)throw fail('key','The backup folder was not found. Its owner needs to check that the key was made for it on GitHub.');
+  throw fail('offline','The backup was not accepted (error '+r.status+'). It will be tried again later.');
 }
-async function checkRepo(c){const j=await(await api(c,'')).json();if(j.private!==true)throw fail('public','This repository is public, so nothing was sent. Patient details must only go to a private repository.')}
+async function checkRepo(c){const j=await(await api(c,'')).json();if(j.private!==true)throw fail('public','This backup folder is public, so nothing was sent. Patient details must only go to a private one.')}
 async function remote(c){
   const l=await api(c,'/contents/',{pass:[404]});if(l.status===404)return null;
   const f=(await l.json()).find?.(x=>x.name===FILE);if(!f)return null;
@@ -25,7 +25,7 @@ async function remote(c){
 const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(o)};
 const same=(a,b)=>{const n=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(n):Object.fromEntries(Object.keys(x).sort().map(k=>[k,n(x[k])])):x;return JSON.stringify(n(a))===JSON.stringify(n(b))};
 function compare(text){
-  let x;try{x=JSON.parse(text)}catch{x=null}if(x?.app!=='anis-receipts'||!x.r)throw fail('file','The backup file in the repository can’t be read, so it was left as it is.');
+  let x;try{x=JSON.parse(text)}catch{x=null}if(x?.app!=='anis-receipts'||!x.r)throw fail('file','The backup file can’t be read, so it was left as it is.');
   const me=JSON.parse(window.anis.dump()),out={missing:0,clash:[],device:x.device};
   for(const[a,b,w]of[[x.r,me.r,'receipt'],[x.bills?.r||{},me.bills.r,'bill']])for(const k in a)if(!b[k])out.missing++;else if(!same(a[k],b[k]))out.clash.push(w+' '+k);
   return out;
@@ -50,16 +50,16 @@ async function sync(force){
 function changed(){if(!cfg())return;patch({dirty:true});clearTimeout(timer);timer=setTimeout(sync,800);show()}
 async function restore(){
   const c=cfg();if(!c||running)return;running=true;show('Restoring…');let done=false;
-  try{await checkRepo(c);const r=await remote({...c,sha:null});if(!r)throw fail('file','There is no backup in this repository yet.');
+  try{await checkRepo(c);const r=await remote({...c,sha:null});if(!r)throw fail('file','There is no backup yet.');
     const d=compare(r.text),[n,m]=await window.anis.load(r.text);done=true;
-    window.anis.say(`Restored ${n} receipt${n===1?'':'s'} and ${m} bill${m===1?'':'s'}.`+(d.clash.length?` This phone’s own details were kept for ${d.clash.slice(0,5).join(', ')}${d.clash.length>5?' and others':''}. The other details stay in GitHub’s history.`:''));scrollTo(0,0)}
+    window.anis.say(`Restored ${n} receipt${n===1?'':'s'} and ${m} bill${m===1?'':'s'}.`+(d.clash.length?` This phone’s own details were kept for ${d.clash.slice(0,5).join(', ')}${d.clash.length>5?' and others':''}. The other details stay in the backup’s history.`:''));scrollTo(0,0)}
   catch(e){patch({err:{why:e.why||'file',text:e.why?e.message:'The backup could not be restored. Nothing was changed.'}})}
   running=false;show();if(done){patch({dirty:true});await sync(true)}
 }
 async function connect(){
   const repo=$('crepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/(\.git)?\/*$/,''),key=$('ckey').value.trim(),m=$('cmsg');
-  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){m.textContent='Please enter the repository as owner/name.';return}
-  if(!key){m.textContent='Please paste the GitHub key.';return}
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){m.textContent='Please enter the backup folder as owner/name.';return}
+  if(!key){m.textContent='Please paste the backup key.';return}
   if(running)return;$('cgo').disabled=true;m.textContent='Checking…';
   try{await checkRepo({repo,key});save({repo,key,device:crypto.randomUUID?.()||String(Math.random()),dirty:true});$('ckey').value='';await sync()}
   catch(e){show();m.textContent=e.why?e.message:'This phone could not save the connection.'}
@@ -73,7 +73,7 @@ function show(busy){
   const bad=c?.err&&c.err.why!=='offline';$('cwarn').hidden=!bad||!!busy;$('cwarn').querySelector('span').textContent=bad?'Backup is not working. '+c.err.text:'';
 }
 $('cgo').onclick=connect;$('cnow').onclick=()=>{patch({dirty:true,err:null});sync()};$('cres').onclick=restore;
-$('coffb').onclick=()=>{if(running)return;save(null);show();$('cmsg').textContent='Backup is off and the key was removed from this phone. The records stay here and in GitHub.'};
+$('coffb').onclick=()=>{if(running)return;save(null);show();$('cmsg').textContent='Backup is off and the key was removed from this phone. The records stay here and in the backup folder.'};
 $('cfix').onclick=()=>{document.querySelector('details').open=true;$('cbox').scrollIntoView({block:'center'})};
 const resume=()=>{const c=cfg();if(c?.dirty&&(!c.err||c.err.why==='offline'))sync()};
 addEventListener('online',resume);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});addEventListener('storage',e=>{if(e.key===C)show()});
