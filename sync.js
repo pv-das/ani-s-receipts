@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),C='anis-cloud-v1',FILE='backup.json',REPO=
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(C))}catch{return null}},save=c=>c?localStorage.setItem(C,JSON.stringify(c)):localStorage.removeItem(C);
 const patch=o=>{const c=cfg();if(c)save({...c,...o})};
 const fail=(why,text)=>Object.assign(new Error(text),{why});
-let again=false,timer=0;
+let again=false,timer=0,open=false,taps=[];
 
 async function api(c,path,o={}){
   let r;try{r=await fetch('https://api.github.com/repos/'+c.repo+path,{cache:'no-store',...o,headers:{Authorization:'Bearer '+c.key,Accept:o.accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}
@@ -81,11 +81,13 @@ function show(busy){
   const bad=c?.err&&c.err.why!=='offline';
   /* Once a backup has really arrived, hide the key, the buttons and the manual backup. They come back only if the backup stops working. */
   const done=!!c?.last&&!bad;if(done){$('con').hidden=true;$('cmsg').textContent='Backup is on. '+$('cmsg').textContent}
-  $('bak').parentElement.hidden=$('where').hidden=done;$('cwarn').hidden=!bad||!!busy;$('cwarn').querySelector('span').textContent=bad?'Backup is not working. '+c.err.text:'';
+  $('bak').parentElement.hidden=$('where').hidden=done||!(open||c);$('cbox').hidden=!(open||c);$('cwarn').hidden=!bad||!!busy;$('cwarn').querySelector('span').textContent=bad?'Backup is not working. '+c.err.text:'';
 }
 $('cgo').onclick=connect;$('cnow').onclick=()=>{patch({dirty:true,err:null});sync()};
-$('coffb').onclick=()=>{save(null);show();$('cmsg').textContent='Backup is off and the key was removed from this phone. The records stay here and in the backup folder.'};
+$('coffb').onclick=()=>{open=true;save(null);show();$('cmsg').textContent='Backup is off and the key was removed from this phone. The records stay here and in the backup folder.'};
 $('cfix').onclick=()=>{document.querySelector('details').open=true;$('cbox').scrollIntoView({block:'center'})};
+/* Visitors see no backup part at all. Five quick taps on the page title open it. This only keeps it out of sight: what protects the records is the key. */
+document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];if(taps.length<5)return;taps=[];open=true;show();document.querySelector('details').open=true;$('cbox').scrollIntoView({block:'center'})});
 const resume=()=>{const c=cfg();if(c&&!document.hidden&&!['key','public','file'].includes(c.err?.why))sync()};
 addEventListener('online',resume);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});addEventListener('storage',e=>{if(e.key===C)show()});setInterval(resume,60000);
 window.cloudChanged=changed;window.cloudFresh=fresh;show();const wait=setInterval(()=>{if(window.anis){clearInterval(wait);resume()}},200);

@@ -35,7 +35,7 @@ canvas{display:block;width:100%;background:#fff;border:1px solid var(--line)}.pv
 @media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
 #share{background:var(--blue);color:#fff;border-color:var(--blue)}
 nav{display:flex;gap:8px;flex-basis:100%}nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 20px;border:1px solid #ffffff99;border-radius:6px;min-height:44px}nav a[aria-current]{background:#fff;color:#0a3c9f}
-#cwarn{margin-top:18px;padding:12px 14px;border-radius:6px;background:light-dark(#ffe9e9,#481719);color:var(--red);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cbox{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}#cbox h3{margin:0;font-size:18px}#coff label{flex:1 1 220px}
+h1{touch-action:manipulation;-webkit-user-select:none;user-select:none}#cwarn{margin-top:18px;padding:12px 14px;border-radius:6px;background:light-dark(#ffe9e9,#481719);color:var(--red);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cbox{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}#cbox h3{margin:0;font-size:18px}#coff label{flex:1 1 220px}
 </style>
 <header><div class="in"><h1>Receipt maker</h1><p><span id="nl">Next receipt</span><b id="nno">…</b></p><nav aria-label="Receipts or bills"><a href="./" aria-current="page">Receipts</a><a href="bill.html">Bills</a></nav></div></header>
 <div class="in"><div id="cwarn" role="alert" hidden><span></span><button type="button" id="cfix">Fix it</button></div></div>
@@ -62,11 +62,11 @@ nav{display:flex;gap:8px;flex-basis:100%}nav a{color:#fff;text-decoration:none;f
 <section id="past"><div class="in">
 <div class="top"><div><h2>Past receipts</h2><p id="sum"></p></div><label>Search<input id="q" type="search" placeholder="Name, mobile or receipt no."></label></div>
 <ul id="list"></ul><button type="button" id="more" hidden>Show more</button>
-<details><summary>Settings and backup</summary>
+<details><summary>Settings</summary>
 <div class="row"><label>Next receipt number<input id="setn" type="number" min="1" step="1" inputmode="numeric"></label><button type="button" id="setb">Save number</button></div>
 <div class="row"><button type="button" id="csv">Download list for Excel</button></div>
-<div class="row"><button type="button" id="bak">Save backup</button><button type="button" id="resb">Load backup</button><input id="resf" type="file" accept=".json,application/json" hidden></div><p id="where"></p>
-<div id="cbox"><h3>Automatic backup</h3><p id="cmsg" role="status"></p>
+<div class="row" hidden><button type="button" id="bak">Save backup</button><button type="button" id="resb">Load backup</button><input id="resf" type="file" accept=".json,application/json" hidden></div><p id="where" hidden></p>
+<div id="cbox" hidden><h3>Automatic backup</h3><p id="cmsg" role="status"></p>
 <div id="coff"><p>Paste the backup key and tap the button. Do this once in each phone or browser you use, and the same receipts and bills will show in all of them. They are kept in a private online folder on GitHub. Whoever owns that folder can read the patient details.</p><div class="row"><label>Backup key<input id="ckey" type="password" maxlength="300" autocomplete="off"></label><button type="button" id="cgo">Turn on backup</button></div></div>
 <div id="con" hidden><div class="row"><button type="button" id="cnow">Try again</button><button type="button" id="coffb">Turn off and remove key</button></div></div></div></details>
 </div></section>
@@ -214,4 +214,4 @@ async function start(h){
   try{store=online?await cloudStore():localStore();window.anis={dump:store.dump,load:store.load,apply:store.apply,fix,say};$('save').disabled=false}catch{say(online?'Receipts can’t be saved here. Sign in to Claude with the account that owns this page, then open it again.':'This browser is blocking saving, so receipts can’t be made here. Open this page in Chrome or Safari, and not in a private window.',1)}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}</script><script src="sync.js"></script></body></html>
+}</script><script src="sync.js?v=2"></script></body></html>
