@@ -10,6 +10,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;min-height:44px;padding:9px 11px;background:var(--field);border:1px solid var(--line);border-radius:6px}
+/* iPhone: without this the date box ignores its width and runs off the screen */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:46px}input[type=date]::-webkit-date-and-time-value{text-align:left}
 button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--field);cursor:pointer;font-weight:600}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid #8dc21f;outline-offset:2px}
