@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ani's Clinic patients</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex"><meta name="theme-color" content="#0a3c9f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Receipts"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1733,#eef2ff);--soft:light-dark(#4a5573,#a9b4d4);--line:light-dark(#8490b0,#55638c);--field:light-dark(#fff,#141d38);--blue:#0a3c9f;--link:light-dark(#0a3c9f,#9dbcff);--red:light-dark(#b3141b,#ff9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;background:var(--field);border:1px solid var(--line);border-radius:6px}
+/* iPhone: without this the date box ignores its width and runs off the screen */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:46px}input[type=date]::-webkit-date-and-time-value{text-align:left}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--field);cursor:pointer;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #8dc21f;outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px}label input,label textarea,label select{margin-top:4px;font-weight:400;font-size:16px}
+h1,h2{line-height:1.1;margin:0}h2{font-size:24px}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;border-bottom:6px solid #8dc21f;padding-block:18px}
+header .in{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font-size:32px}header p{margin:0}header b{font-size:32px;line-height:1.1;color:#ffea2b;margin-left:8px}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;padding-block:26px}
+form{display:grid;gap:16px;align-content:start}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+fieldset{margin:0;padding:0 0 16px;border:0;border-bottom:1px solid var(--line);display:grid;gap:10px}legend{font-weight:700;padding:0 0 6px;width:100%}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;font-weight:700}.tot output{font-size:32px}
+.go{background:var(--blue);color:#fff;border-color:var(--blue);min-height:54px;font-size:18px;flex:1 1 240px}.row{display:flex;gap:10px;flex-wrap:wrap}
+#msg{margin:0;padding:12px 14px;border-radius:6px;background:light-dark(#edf7d8,#26380b);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#msg.bad{background:light-dark(#ffe9e9,#481719);color:var(--red)}
+canvas{display:block;width:100%;background:#fff;border:1px solid var(--line)}.pv p{margin:8px 0 0;color:var(--soft);font-size:14px}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+#share{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px clamp(6px,2vw,20px);font-size:clamp(14px,3.8vw,16px);border:1px solid #ffffff99;border-radius:6px;min-height:44px}nav a[aria-current]{background:#fff;color:#0a3c9f}
+#sbox h3{margin:10px 0 0;font-size:18px}#simg{display:block;max-width:280px;max-height:120px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}#list li{grid-template-columns:minmax(0,1fr) auto!important}@media(max-width:700px){#list li{grid-template-columns:minmax(0,1fr)!important}}#list .x .who{text-decoration:line-through}h1{touch-action:manipulation;-webkit-user-select:none;user-select:none}.per{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.per label{flex:0 1 200px}@media(max-width:700px){.per label,.per button,.top label{flex:1 1 130px}.per label:first-child,.top label{flex-basis:100%}}#cwarn{margin-top:18px;padding:12px 14px;border-radius:6px;background:light-dark(#ffe9e9,#481719);color:var(--red);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cbox{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}#cbox h3{margin:0;font-size:18px}#coff label{flex:1 1 220px}
+</style>
+<style>main.pt{max-width:680px;padding-block:18px 50px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}#say{padding:11px 14px;border-radius:6px;background:light-dark(#edf7d8,#26380b);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#say.bad{background:light-dark(#ffe9e9,#481719);color:var(--red)}
+.soft{color:var(--soft);font-size:15px;margin:0}.due{color:var(--red);font-weight:700}.ok{color:light-dark(#2f6b00,#a5dc5c);font-weight:700}.adv{color:var(--link);font-weight:700}.line{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.pt h2{font-size:26px;overflow-wrap:anywhere}.pt .go{min-height:46px;font-size:16px}.pt button{touch-action:manipulation}.card{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px}.name{background:none;border:0;padding:0;min-height:44px;font-size:19px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;text-align:center}.sum div{padding:10px 4px}.sum div+div{border-left:1px solid var(--line)}.sum b{display:block;font-size:clamp(17px,5.4vw,24px)}
+form{display:grid;gap:14px;border:1px solid var(--line);border-radius:8px;padding:14px}table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-top:1px solid var(--line);padding:4px;text-align:left}th{padding-block:9px}td:nth-child(n+3),th:nth-child(n+3){text-align:right;white-space:nowrap}td button{border:0;background:none;padding:0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;font-weight:600}.back{justify-self:start}.pt .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pt details{margin:0;border-top:1px solid var(--line);padding-top:12px}.pt summary{cursor:pointer;font-weight:600;min-height:32px}.pt details p{color:var(--soft)}</style><header><div class="in"><h1>Patients</h1><nav aria-label="Sections"><a href="./">Receipts</a><a href="bill.html">Bills</a><a href="prescription.html">Prescriptions</a><a href="patients.html" aria-current="page">Patients</a></nav></div></header>
+<div class="in"><div id="cwarn" role="alert" hidden><span></span><button type="button" id="cfix">Fix it</button></div></div>
+<main class="in pt"><div id="say" role="status" hidden><span></span><button type="button" hidden></button></div><div id="view" style="display:grid;gap:16px"></div>
+<details><summary>Settings</summary>
+<div class="row"><button type="button" id="csv">Download list for Excel</button></div>
+<div class="row" hidden><button type="button" id="bak">Save backup</button><button type="button" id="resb">Load backup</button><input id="resf" type="file" accept=".json,application/json" hidden></div><p id="where" hidden></p>
+<div id="cbox" hidden><h3>Automatic backup</h3><p id="cmsg" role="status"></p>
+<div id="coff"><p>Paste the backup key and tap the button. Do this once in each phone or browser you use, and the same records will show in all of them. They are kept in a private online folder on GitHub. Whoever owns that folder can read the patient details.</p><div class="row"><label>Backup key<input id="ckey" type="password" maxlength="300" autocomplete="off"></label><button type="button" id="cgo">Turn on backup</button></div></div>
+<div id="con" hidden><div class="row"><button type="button" id="cnow">Try again</button><button type="button" id="coffb">Turn off and remove key</button></div></div></div></details></main>
+<script>{
+const $=i=>document.getElementById(i),K='anis-pt-v1',MODES=['Cash','UPI','Card','Bank transfer','Cheque'];
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),today=()=>iso(new Date()),dmy=s=>s.split('-').reverse().join('-');
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+(y===new Date().getFullYear()?'':' '+y)};
+const num=v=>Math.round((parseFloat(v)||0)*100)/100,inr=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+/* Every record has an id, so that the same prescription is recognised in another browser. Older records get one made from their contents. */
+const fix=d=>{d.r=d.r||{};for(const k in d.r){const r=d.r[k];if(!r.id){const s=JSON.stringify([r.no,r.name,r.addr,r.mob,r.date,r.ins||'',r.rows.map(x=>[x.p,x.m||'',x.s||'',x.a])]);let h=5381,g=52711;for(let i=0;i<s.length;i++){h=(h*33^s.charCodeAt(i))>>>0;g=(g*31^s.charCodeAt(i))>>>0}r.id='o'+h.toString(36)+g.toString(36)}}return d};
+const peek=k=>fix(JSON.parse(localStorage.getItem(k)||'{"next":null,"r":{}}'));
+
+/* ---------- storage ---------- */
+let all=[],at=null,form=null,q='',show='now',bills={},recs={},late=false;
+const index=k=>{const o={};for(const r of Object.values(peek(k).r))if(!r.cancelled)o[r.id]=r.no;return o};
+function load(){all=Object.values(peek(K).r).filter(p=>!p.x);bills=index('anis-bills-v1');recs=index('anis-receipts-v1')}
+/* Something new came from another browser: show it, but never while something is being typed */
+function push(){load();if(form||$('q')&&document.activeElement===$('q')){late=true;return}draw()}
+function write(d){localStorage.setItem(K,JSON.stringify(d));window.cloudChanged?.();load()}
+function change(id,f){const d=peek(K),p=Object.values(d.r).find(x=>x.id===id);if(!p)return;f(p);write(d)}
+const read=()=>peek(K);
+const store={apply:x=>{for(const[k,o]of[['anis-receipts-v1',x],['anis-bills-v1',x.bills],['anis-rx-v1',x.rx],['anis-pt-v1',x.pt]])localStorage.setItem(k,JSON.stringify({next:o.next,nu:o.nu,r:o.r}));if(x.sign)localStorage.setItem('anis-sign-v1',JSON.stringify(x.sign));push()},
+    dump:()=>JSON.stringify({app:'anis-receipts',...peek('anis-receipts-v1'),bills:peek('anis-bills-v1'),rx:peek('anis-rx-v1'),pt:peek('anis-pt-v1'),sign:JSON.parse(localStorage.getItem('anis-sign-v1')||'null')}),load:async s=>{const x=JSON.parse(s),ok=o=>o&&typeof o.r==='object'&&o.r&&Object.values(o.r).every(r=>Number.isInteger(r?.no)&&r.no>0&&Array.isArray(r.rows));
+    if(x.app!=='anis-receipts'||!ok(x)||x.bills&&!ok(x.bills)||x.rx&&!ok(x.rx)||x.pt&&!ok(x.pt))throw 0;
+    const add=(k,o)=>{const d=peek(k);let n=0;for(const r of Object.values(o.r))if(!d.r[r.no]){d.r[r.no]=r;n++}d.next=Math.max(d.next||0,o.next||0)||null;localStorage.setItem(k,JSON.stringify(d));return n};
+    const n=add('anis-receipts-v1',x),m=x.bills?add('anis-bills-v1',x.bills):0,p=x.rx?add('anis-rx-v1',x.rx):0;if(x.pt)add('anis-pt-v1',x.pt);if(x.sign?.d&&!localStorage.getItem('anis-sign-v1'))localStorage.setItem('anis-sign-v1',JSON.stringify(x.sign));push(read());window.cloudChanged?.();return[n,m,p]}};
+function give(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+/* ---------- the account ---------- */
+const live=p=>p.e.filter(x=>!x.x).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.c-b.c);
+const entry=o=>({id:uid(),c:Date.now(),u:Date.now(),...o});
+const acc=p=>{const e=live(p),s=e.filter(x=>x.t==='s'),total=num(s.reduce((t,x)=>t+x.a,Math.max(0,p.open))),paid=num(e.filter(x=>x.t==='p').reduce((t,x)=>t+x.a,Math.max(0,-p.open)));return{n:s.length,total,paid,due:num(total-paid)}};
+const el=(t,o={},...k)=>{const e=document.createElement(t);for(const a in o)if(a==='class')e.className=o[a];else if(a==='aria')e.setAttribute('aria-label',o[a]);else e[a]=o[a];e.append(...k);return e};
+const btn=(s,f,c='',o={})=>el('button',{type:'button',textContent:s,onclick:f,class:c,...o});
+const state=p=>{const a=acc(p),d=a.due;return d>0?el('span',{class:'due',textContent:inr(d)+' due'}):d<0?el('span',{class:'adv',textContent:inr(-d)+' advance left'}):el('span',{class:'ok',textContent:a.n?'Paid up':'Nothing due'})};
+function say(t,bad,act,f){const s=$('say'),b=s.querySelector('button');s.hidden=!t;s.className=bad?'bad':'';s.querySelector('span').textContent=t||'';b.hidden=typeof act!=='string';b.textContent=typeof act==='string'?act:'';b.onclick=f||null;if(t)s.scrollIntoView({block:'nearest'})}
+const find=id=>all.find(p=>p.id===id);
+const drop=(id,x,off)=>change(id,p=>{const y=p.e.find(e=>e.id===x);if(y){y.x=off?0:1;y.u=Date.now()}});
+function sit(id,sure){
+  const p=find(id);if(!sure&&live(p).some(x=>x.t==='s'&&x.d===today()))return say(`${p.name} already has a sitting today.`,1,'Add another',()=>sit(id,true));
+  const x=entry({t:'s',d:today(),a:p.rate});change(id,p=>p.e.push(x));draw();const a=acc(find(id));
+  say(`Sitting ${a.n} added for ${p.name}: ${inr(x.a)}. ${a.due>0?'Due now '+inr(a.due):a.due<0?'Advance left '+inr(-a.due):'Paid up'}.`,0,'Undo',()=>{drop(id,x.id);draw();say('That sitting was removed.')});
+}
+const open=f=>{form=f;say('');draw();const e=$('view').querySelector('form');e?.querySelector('input')?.focus();e?.scrollIntoView({block:'nearest'})};
+const inp=(lab,id,v,o={})=>el('label',{},lab,el('input',{id,value:v??'',...o})),sel=(lab,id,v,ops)=>{const s=el('select',{id});ops.forEach(([a,b])=>s.add(new Option(b,a)));s.value=v;return el('label',{},lab,s)};
+const used=x=>x.t==='s'?x.b&&bills[x.b]&&'Bill '+bills[x.b]:x.rc&&recs[x.rc]&&'Receipt '+recs[x.rc];
+function entryForm(p,x,t){
+  const pay=t==='p',a=acc(p),on=x&&used(x),f=el('form',{noValidate:true},el('b',{textContent:x?(pay?'Change payment':'Change sitting'):'Payment from '+p.name}),on?el('p',{class:'soft',textContent:`This is already on ${on}. Changing it here does not change that ${pay?'receipt':'bill'}.`}):'',
+    el('div',{class:'two'},inp('Amount (₹)','amt',x?x.a:a.due>0?a.due:'',{type:'number',inputMode:'decimal',min:0,step:'any'}),pay?sel('Paid by','mode',x?x.m:'',[['','Choose'],...MODES.map(m=>[m,m])]):inp('Date','dt',x.d,{type:'date'})),pay?inp('Date','dt',x?x.d:today(),{type:'date'}):'',
+    el('div',{class:'two'},el('button',{class:'go',textContent:'Save'}),btn('Close',()=>open(null))));
+  if(x)f.append(btn('Remove this '+(pay?'payment':'sitting'),()=>{drop(p.id,x.id);form=null;draw();say('Removed.',0,'Undo',()=>{drop(p.id,x.id,1);draw();say('')})}));
+  f.onsubmit=e=>{e.preventDefault();const v=num($('amt').value),m=pay?$('mode').value:undefined,d=$('dt').value||today();
+    if(pay&&!(v>0))return say('Please enter an amount above 0.',1);if(!pay&&($('amt').value===''||v<0))return say('Please enter the amount, or 0 if it was free.',1);if(pay&&!m)return say('Please choose how it was paid.',1);
+    change(p.id,q=>{if(x){const y=q.e.find(e=>e.id===x.id);if(y)Object.assign(y,{a:v,d,u:Date.now()},pay?{m}:{})}else q.e.push(entry({t:'p',d,a:v,m}))});form=null;draw();say(pay?'Payment saved.':'Sitting changed.')};return f;
+}
+function patForm(p){
+  const f=el('form',{noValidate:true},el('b',{textContent:p?'Edit patient':'New patient'}),inp('Patient name','nm',p?.name,{maxLength:50,autocomplete:'off'}),inp('Mobile number','mb',p?.mob,{type:'tel',maxLength:20,autocomplete:'off'}),inp('Address','ad',p?.addr,{maxLength:90,autocomplete:'off'}),inp('Price per sitting (₹)','rt',p?.rate,{type:'number',inputMode:'decimal',min:0,step:'any'}),
+    el('div',{class:'two'},sel('Before today','ok',!p||!p.open?'0':p.open>0?'1':'-1',[['0','Nothing to carry'],['1','Already due'],['-1','Paid in advance']]),inp('Amount (₹)','oa',p?.open?Math.abs(p.open):'',{type:'number',inputMode:'decimal',min:0,step:'any'})),
+    el('div',{class:'two'},el('button',{class:'go',textContent:p?'Save changes':'Add patient'}),btn('Close',()=>open(null))));
+  if(p&&!live(p).length)f.append(btn('Remove patient',()=>{change(p.id,q=>{q.x=1;q.u=Date.now()});form=null;at=null;draw();say(p.name+' was removed.',0,'Undo',()=>{change2(p.id);draw();say('')})}));
+  const oa=f.querySelector('#oa').parentElement,ok=f.querySelector('#ok'),tog=()=>oa.hidden=ok.value==='0';ok.onchange=tog;tog();
+  f.onsubmit=e=>{e.preventDefault();const name=$('nm').value.trim(),mob=$('mb').value.trim(),rate=num($('rt').value),amt=num($('oa').value),o=+$('ok').value;if(!name)return say('Please enter the patient name.',1);if(!(rate>0))return say('Please enter the price per sitting.',1);if(o&&!(amt>0))return say('Please enter the amount from before today.',1);
+    const twin=all.find(x=>x.id!==p?.id&&x.name.toLowerCase()===name.toLowerCase()&&x.mob.replace(/\D/g,'')===mob.replace(/\D/g,''));if(twin)return say(`This patient is already in the ${twin.done?'Finished ':''}list. Add a different mobile number if it is someone else.`,1);
+    const n={name,mob,addr:$('ad').value.trim(),rate,open:o*amt,u:Date.now()};if(p)change(p.id,q=>Object.assign(q,n));else{const d=read(),no=Math.max(0,...Object.keys(d.r).map(Number))+1,id=uid();d.r[no]={no,id,c:Date.now(),rows:[],e:[],...n};write(d);at=id}
+    form=null;draw();say(p?'Saved.':`${name} is saved. Tap + Sitting after each visit.`)};return f;
+}
+const change2=id=>change(id,q=>{q.x=0;q.u=Date.now()});
+const acts=p=>el('div',{class:'two'},btn('+ Sitting '+inr(p.rate),()=>sit(p.id),'go',{aria:'Add a sitting for '+p.name}),btn('+ Payment',()=>open({k:'pay',p:p.id}),'',{aria:'Add a payment from '+p.name}));
+/* ---------- bill and receipt, filled in from the account ---------- */
+const span=L=>{const a=dmy(L[0].d),b=dmy(L[L.length-1].d);return a===b?a:a+' to '+b};
+const group=(L,f)=>{const g=new Map();L.forEach(x=>g.has(f(x))?g.get(f(x)).push(x):g.set(f(x),[x]));return[...g.values()]};
+const add=L=>num(L.reduce((t,x)=>t+x.a,0));
+const todo=(p,t)=>live(p).filter(x=>x.t===t&&!used(x));
+function hand(p,k,page,L,rows,ins){try{sessionStorage.setItem('anis-fill',JSON.stringify({k,pt:p.id,e:L.map(x=>x.id),rec:{name:p.name,addr:p.addr||'',mob:p.mob,date:today(),ins:ins||'',rows}}));sessionStorage.setItem('anis-at',p.id)}catch{return say('This browser could not open the form. Please try again.',1)}location.href=page}
+function bill(p,each){
+  const L=todo(p,'s');if(!L.length)return say(acc(p).n?'All sittings are already on a bill.':'There are no sittings to bill yet.',1);
+  const rows=each?L.map(x=>({p:'Physiotherapy sitting, '+dmy(x.d),s:1,a:x.a||''})):group(L,x=>x.a).slice(0,15).map(g=>({p:`Physiotherapy sitting${g.length>1?'s':''}, ${span(g)}`,s:g.length,a:add(g)||''}));
+  const a=acc(p),pay=live(p).filter(x=>x.t==='p'),whole=L.length===a.n&&!p.open,left=a.due>0?'Balance due: '+inr(a.due):a.due<0?'Advance left: '+inr(-a.due):'Fully paid';
+  hand(p,'b','bill.html',L,rows,whole?(a.paid?`Paid: ${inr(a.paid)}${pay.length===1?` (${pay[0].m}, ${dmy(pay[0].d)})`:''}\n`:'')+left:`Account to date: total ${inr(a.total)}, paid ${inr(a.paid)}\n${left}`);
+}
+function receipt(p){
+  const L=todo(p,'p');if(!L.length)return say(live(p).some(x=>x.t==='p')?'All payments are already on a receipt.':'There are no payments yet.',1);
+  hand(p,'rc','./',L,group(L,x=>x.m).map(g=>{const d=g.map(x=>dmy(x.d)).join(', ');return{p:'Physiotherapy payment, '+(d.length<120?d:span(g)),m:g[0].m,a:add(g)}}));
+}
+/* ---------- screens ---------- */
+function listView(){
+  const v=[],due=num(all.reduce((t,p)=>t+Math.max(0,acc(p).due),0)),last=p=>Math.max(p.c||0,...live(p).map(x=>x.c));
+  v.push(form?.k==='new'?patForm():btn('Add new patient',()=>open({k:'new'}),'go'));
+  const box=el('div'),fill=()=>{const w=q.trim().toLowerCase(),L=all.filter(p=>(show==='now'?!p.done:show==='done'?p.done:acc(p).due>0)&&(!w||(p.name+' '+p.mob).toLowerCase().includes(w))).sort((a,b)=>last(b)-last(a));
+    box.replaceChildren(...L.map(p=>{const a=acc(p),k=Math.floor(-a.due/p.rate);return el('div',{class:'card'},el('div',{class:'line'},btn(p.name,()=>{at=p.id;open(null);scrollTo(0,0)},'name'),state(p)),el('p',{class:'soft',textContent:`${a.n} sitting${a.n===1?'':'s'}, total ${inr(a.total)}`+(a.due<0&&k>0?`. Advance is enough for ${k} more`:'')}),form?.k==='pay'&&form.p===p.id?entryForm(p,null,'p'):p.done?'':acts(p))}));if(!L.length)box.append(el('p',{class:'soft',textContent:w?'No patient matches that search.':show==='due'?'Nobody owes money.':show==='done'?'No finished patients.':'Patients you add will be listed here.'}))};
+  const s=sel('Show','sh',show,[['now','Current patients'],['due','Money due'],['done','Finished']]);s.lastChild.onchange=e=>{show=e.target.value;draw()};
+  v.push(el('div',{class:'two',style:'grid-template-columns:repeat(2,minmax(0,1fr))'},inp('Search','q',q,{type:'search',placeholder:'Name or mobile',oninput:e=>{q=e.target.value;fill()},onblur:()=>{if(late)setTimeout(()=>{if(late&&!form)draw()},300)}}),s));
+  const n=all.filter(p=>!p.done).length;v.push(el('div',{class:'line'},el('span',{textContent:n+' current patient'+(n===1?'':'s')}),el('span',{class:due?'due':'ok',textContent:due?inr(due)+' to collect':'Nothing to collect'})),box);fill();return v;
+}
+function oneView(p){
+  const a=acc(p),v=[btn('‹ All patients',()=>{at=null;open(null);scrollTo(0,0)},'back')];if(form?.k==='edit')return[...v,patForm(p)];
+  v.push(el('div',{},el('h2',{textContent:p.name}),el('p',{class:'soft',textContent:(p.mob?p.mob+', ':'')+inr(p.rate)+' per sitting'+(p.done?', treatment finished':'')})));
+  v.push(el('div',{class:'sum'},el('div',{},'Total',el('b',{textContent:inr(a.total)})),el('div',{},'Paid',el('b',{textContent:inr(a.paid)})),el('div',{class:a.due>0?'due':a.due<0?'adv':'ok'},a.due<0?'Advance left':'Due',el('b',{textContent:inr(Math.abs(a.due))}))));
+  const x=form?.x&&live(p).find(y=>y.id===form.x);v.push(form?.k==='pay'?entryForm(p,null,'p'):x?entryForm(p,x,x.t):p.done?btn('+ Payment',()=>open({k:'pay',p:p.id})):acts(p));
+  let run=p.open||0,n=0;const rows=p.open?[['Before','',p.open,run,null]]:[];for(const y of live(p)){run=num(run+(y.t==='s'?y.a:-y.a));rows.push([day(y.d),y.t==='s'?'Sitting '+ ++n:'Paid, '+y.m,y.t==='s'?y.a:-y.a,run,y])}
+  const m=n=>(n<0?'−':'')+inr(Math.abs(n));
+  v.push(rows.length?el('table',{},el('thead',{},el('tr',{},...['Date','','Amount','Due'].map(t=>el('th',{textContent:t})))),el('tbody',{},...rows.reverse().map(([d,t,am,r,y])=>el('tr',{class:y?.t==='p'?'ok':''},el('td',{textContent:d}),el('td',{},y?btn(t,()=>open({x:y.id}),'',{aria:'Change '+t+' on '+d}):p.open>0?'Already due':'Advance',y&&used(y)?el('div',{class:'soft',textContent:used(y),style:'font-weight:400;font-size:13px;margin:-8px 0 6px'}):''),el('td',{textContent:m(am)}),el('td',{textContent:m(r)}))))):el('p',{class:'soft',textContent:'No sittings yet.'}));
+  if(rows.length)v.push(el('p',{class:'soft',textContent:'Tap a sitting or payment to correct it.'+(rows.some(r=>r[3]<0)?' A minus under Due means advance money.':'')}));
+  const L=todo(p,'s');
+  if(form?.k==='bill')v.push(el('form',{onsubmit:e=>e.preventDefault()},el('b',{textContent:`Bill for ${L.length} sittings, ${inr(add(L))}`}),el('div',{class:'two'},btn('One line with the total',()=>bill(p)),btn('Every date on its own line',()=>bill(p,true))),btn('Close',()=>open(null))));
+  v.push(el('div',{class:'two'},btn('Make bill',()=>L.length>1&&L.length<16?open({k:'bill'}):bill(p)),btn('Make receipt',()=>receipt(p)),btn('Edit patient',()=>open({k:'edit'})),btn(p.done?'Start again':'Finish treatment',()=>{change(p.id,q=>{q.done=!p.done;q.u=Date.now()});draw();say(!p.done?`${p.name} moved to Finished.`+(a.due>0?' Money is still due.':''):`${p.name} is back in the current list.`)})));return v;
+}
+function draw(){late=false;const p=at&&find(at);if(!p)at=null;$('view').replaceChildren(...(p?oneView(p):listView()))}
+$('bak').onclick=()=>{const f=new File([store.dump()],'Receipt-backup-'+today()+'.json',{type:'application/json'});give(f.name,f);say('Backup saved to this phone’s downloads. Send a copy to your email or Google Drive.');scrollTo(0,0)};
+$('resb').onclick=()=>$('resf').click();
+$('resf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const[n,m,l]=await store.load(await f.text());say(`Backup loaded: ${n} receipt${n===1?'':'s'}, ${m} bill${m===1?'':'s'} and ${l} prescription${l===1?'':'s'} added.`)}catch{say('That file is not a receipt backup, so nothing was changed.',1)}scrollTo(0,0)};
+
+$('csv').onclick=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},out=[['Patient','Mobile','Date','Entry','Sitting amount','Paid','Paid by','Due after','On']];
+  for(const p of[...all].sort((a,b)=>a.name.localeCompare(b.name))){let run=p.open||0;if(run)out.push([p.name,p.mob,'',run>0?'Due from before':'Advance from before',run>0?run:'',run<0?-run:'','',run,'']);for(const x of live(p)){run=num(run+(x.t==='s'?x.a:-x.a));out.push([p.name,p.mob,dmy(x.d),x.t==='s'?'Sitting':'Payment',x.t==='s'?x.a:'',x.t==='p'?x.a:'',x.m||'',run,used(x)||''])}}
+  give('Patient-accounts.csv',new Blob(['\ufeff'+out.map(l=>l.map(c).join(',')).join('\r\n')],{type:'text/csv'}))};
+$('where').textContent='The backup holds receipts, bills, prescriptions and patients. They are saved only on this phone, in this browser. Turn on automatic backup below, or save a backup every week and keep a copy in your email or Google Drive, because clearing the browser’s data or losing the phone erases them.';
+addEventListener('storage',e=>{if(e.key===K)push()});
+/* Coming back with the browser's Back button: read again what was billed meanwhile */
+addEventListener('pageshow',e=>{if(e.persisted)push()});
+try{localStorage.setItem(K+'-t','1');try{at=sessionStorage.getItem('anis-at');sessionStorage.removeItem('anis-at')}catch{}load();draw();navigator.storage?.persist?.();window.anis={dump:store.dump,load:store.load,apply:store.apply,fix,say}}
+catch{say('This browser is blocking saving, so patients can’t be kept here. Open this page in Chrome or Safari, and not in a private window.',1)}
+}</script><script src="sync4.js"></script></body></html>
