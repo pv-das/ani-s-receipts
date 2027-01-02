@@ -148,8 +148,17 @@ async function clean(file){
   const q=40,bw=Math.ceil(w/q),bh=Math.ceil(h/q),bg=new Float32Array(bw*bh);
   for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const v=[];for(let yy=by*q;yy<Math.min(h,by*q+q);yy+=3)for(let xx=bx*q;xx<Math.min(w,bx*q+q);xx+=3)v.push(lum((yy*w+xx)*4));v.sort((a,b)=>a-b);bg[by*bw+bx]=Math.max(40,v[Math.floor(v.length*.85)])}
   const paper=(xx,yy)=>{const fx=Math.max(0,Math.min(bw-1,xx/q-.5)),fy=Math.max(0,Math.min(bh-1,yy/q-.5)),a=fx|0,b=fy|0,a2=Math.min(bw-1,a+1),b2=Math.min(bh-1,b+1),t=fx-a,r=fy-b;return(bg[b*bw+a]*(1-t)+bg[b*bw+a2]*t)*(1-r)+(bg[b2*bw+a]*(1-t)+bg[b2*bw+a2]*t)*r};
+  /* how dark each point is beside its paper; the cut is set from the ink itself, so that a printed pattern on the paper is left out */
+  const z=new Float32Array(w*h),hist=new Uint32Array(256);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const n=yy*w+xx,v=Math.min(1,lum(n*4)/paper(xx,yy));z[n]=v;hist[Math.round(v*255)]++}
+  let seen=0,dark=0;while(dark<255&&(seen+=hist[dark])<w*h*.004)dark++;dark/=255;if(dark>.8)throw 0;
+  const cut=dark+(1-dark)*.42,soft=(1-dark)*.2,on=new Uint8Array(w*h);for(let n=0;n<z.length;n++)on[n]=z[n]<cut?1:0;
+  /* joined-up pieces of ink: specks, and scraps at the edge of the photo, are dropped */
+  const mark=new Int32Array(w*h),size=[0],side=[0],stack=[];let total=0;
+  for(let n=0;n<on.length;n++)if(on[n]&&!mark[n]){const id=size.length;size.push(0);side.push(0);mark[n]=id;stack.push(n);while(stack.length){const m=stack.pop(),xx=m%w,yy=(m-xx)/w;size[id]++;if(!xx||!yy||xx===w-1||yy===h-1)side[id]=1;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const a=xx+dx,b=yy+dy;if(a>=0&&b>=0&&a<w&&b<h&&on[b*w+a]&&!mark[b*w+a]){mark[b*w+a]=id;stack.push(b*w+a)}}}total+=size[id]}
+  const big=Math.max(...size),good=size.map((n,id)=>id>0&&n>=Math.max(12,big*.003)&&!(side[id]&&n<big*.3));
   const cols=new Uint32Array(w),rws=new Uint32Array(h);let ink=0;
-  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const k=(yy*w+xx)*4,z=lum(k)/paper(xx,yy),al=Math.max(0,Math.min(1,(.84-z)/.3));p[k+3]=Math.round(al*255);for(let n=0;n<3;n++)p[k+n]=Math.round(p[k+n]*.75);if(al>.5){cols[xx]++;rws[yy]++;ink++}}
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const n=yy*w+xx,k=n*4;let near=good[mark[n]];if(!near)for(let dy=-1;dy<2&&!near;dy++)for(let dx=-1;dx<2;dx++){const a=xx+dx,b=yy+dy;if(a>=0&&b>=0&&a<w&&b<h&&good[mark[b*w+a]]){near=true;break}}
+    const al=near?Math.max(0,Math.min(1,(cut+soft*.5-z[n])/soft)):0;p[k+3]=Math.round(al*255);for(let m=0;m<3;m++)p[k+m]=Math.round(p[k+m]*.75);if(al>.5){cols[xx]++;rws[yy]++;ink++}}
   if(ink<60||ink>w*h*.4)throw 0;
   const edge=(a,m)=>{let l=0,r=a.length-1;while(l<r&&a[l]<m)l++;while(r>l&&a[r]<m)r--;return[Math.max(0,l-6),Math.min(a.length-1,r+6)]},[x0,x1]=edge(cols,2),[y0,y1]=edge(rws,2);x.putImageData(d,0,0);
   const cw=x1-x0+1,ch=y1-y0+1,f=Math.min(1,600/cw,240/ch),o=mk(Math.max(1,Math.round(cw*f)),Math.max(1,Math.round(ch*f))),ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png');
