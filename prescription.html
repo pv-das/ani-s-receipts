@@ -62,7 +62,7 @@ nav{display:flex;gap:8px;flex-basis:100%}nav a{color:#fff;text-decoration:none;f
 <div class="per"><label>Dates<select id="per"><option value="">All dates</option><option value="day">Today</option><option value="this">This month</option><option value="last">Last month</option><option value="three">Last 3 full months</option><option value="pick">Choose dates</option></select></label><label class="pk" hidden>From<input id="from" type="date"></label><label class="pk" hidden>To<input id="to" type="date"></label><button type="button" id="percsv" hidden>Download these for Excel</button></div>
 <ul id="list"></ul><button type="button" id="more" hidden>Show more</button>
 <details><summary>Settings</summary>
-<div id="sbox"><h3>Your signature</h3><p id="smsg" role="status"></p><img id="simg" alt="Your signature" hidden>
+<div id="sbox" hidden><h3>Your signature</h3><p id="smsg" role="status"></p><img id="simg" alt="Your signature" hidden>
 <div class="row"><button type="button" id="sadd">Add signature picture</button><button type="button" id="sok" hidden>Use this signature</button><button type="button" id="sno" hidden>Cancel</button><button type="button" id="sdel" hidden>Remove signature</button><input id="sfile" type="file" accept="image/*" hidden></div></div>
 <div class="row"><button type="button" id="csv">Download list for Excel</button></div>
 <div class="row" hidden><button type="button" id="bak">Save backup</button><button type="button" id="resb">Load backup</button><input id="resf" type="file" accept=".json,application/json" hidden></div><p id="where" hidden></p>
@@ -126,7 +126,8 @@ async function share(r){
   try{await navigator.share({files:[f],title:'Prescription'})}catch(e){if(e?.name==='AbortError')return;say(e?.name==='NotAllowedError'?'The prescription is ready. Tap Share PDF.':'The prescription could not be shared. Please try again.',e?.name!=='NotAllowedError',r);scrollTo(0,0)}
 }
 /* ---------- signature: kept on this phone and in the private backup, never in the website's own files ---------- */
-const SK='anis-sign-v1';let trial=null;
+const SK='anis-sign-v1';let trial=null,signOpen=false;
+addEventListener('anis-open',()=>{signOpen=true;showSign()});
 const picture=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 async function loadSign(){
   let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch{}
@@ -134,7 +135,7 @@ async function loadSign(){
   try{sigImg=s?.d&&/^data:image\/png;base64,/.test(s.d)?await picture(s.d):null}catch{sigImg=null}ready={};showSign();
 }
 function showSign(){
-  const on=!!sigImg;$('simg').hidden=!on&&!trial;if(trial||on)$('simg').src=trial||sig.d;
+  const on=!!sigImg;$('sbox').hidden=on&&!trial&&!signOpen;/* out of sight once added; five taps on the title bring it back */$('simg').hidden=!on&&!trial;if(trial||on)$('simg').src=trial||sig.d;
   $('sok').hidden=$('sno').hidden=!trial;$('sadd').hidden=!!trial;$('sdel').hidden=!!trial||!on;$('sadd').textContent=on?'Change picture':'Add signature picture';
   $('smsg').textContent=trial?'Check that it looks clear. The paper background has been removed.':on?'It is added to the PDF when you share a typed prescription. Pages downloaded to print are left unsigned.':'Add a clear photo of your signature on white paper. It will be added when you share a typed prescription.';
 }
@@ -228,7 +229,7 @@ $('clear').onclick=()=>{editing=null;say('');fill(null)};$('again').onclick=()=>
 $('q').oninput=()=>{shown=50;list()};$('more').onclick=()=>{shown+=50;list()};
 $('sadd').onclick=()=>$('sfile').click();$('sno').onclick=()=>{trial=null;showSign()};
 $('sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('smsg').textContent='Preparing the picture…';try{trial=await clean(f);showSign()}catch{trial=null;showSign();$('smsg').textContent='No clear signature was found in that picture. Use dark ink on plain white paper, in good light, and fill most of the photo.'}};
-$('sok').onclick=()=>keepSign(trial).catch(()=>{$('smsg').textContent='The signature could not be saved on this phone.'});$('sdel').onclick=()=>keepSign(null);
+$('sok').onclick=()=>keepSign(trial).then(()=>{signOpen=false;showSign();say('Your signature is saved and hidden. It is added when you share a typed prescription.');scrollTo(0,0)}).catch(()=>{$('smsg').textContent='The signature could not be saved on this phone.'});$('sdel').onclick=()=>keepSign(null);showSign();
 $('bak').onclick=()=>{if(!store)return;const f=new File([store.dump()],'Receipt-backup-'+today()+'.json',{type:'application/json'});give(f.name,f);say('Backup saved to this phone’s downloads. Send a copy to your email or Google Drive.');scrollTo(0,0)};
 $('resb').onclick=()=>$('resf').click();
 $('resf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!store)return;try{const[n,m,l]=await store.load(await f.text());say(`Backup loaded: ${n} receipt${n===1?'':'s'}, ${m} bill${m===1?'':'s'} and ${l} prescription${l===1?'':'s'} added.`)}catch{say('That file is not a receipt backup, so nothing was changed.',1)}scrollTo(0,0)};
@@ -243,4 +244,4 @@ async function start(h){
   try{store=localStore();window.anis={dump:store.dump,load:store.load,apply:store.apply,fix,say};$('save').disabled=false}catch{say(online?'Prescriptions can’t be saved here. Sign in to Claude with the account that owns this page, then open it again.':'This browser is blocking saving, so prescriptions can’t be made here. Open this page in Chrome or Safari, and not in a private window.',1)}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}</script><script src="sync3.js"></script></body></html>
+}</script><script src="sync3.js?v=2"></script></body></html>

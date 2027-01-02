@@ -224,4 +224,4 @@ async function start(h){
   try{store=online?await cloudStore():localStore();window.anis={dump:store.dump,load:store.load,apply:store.apply,fix,say};$('save').disabled=false}catch{say(online?'Bills can’t be saved here. Sign in to Claude with the account that owns this page, then open it again.':'This browser is blocking saving, so bills can’t be made here. Open this page in Chrome or Safari, and not in a private window.',1)}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}</script><script src="sync3.js"></script></body></html>
+}</script><script src="sync3.js?v=2"></script></body></html>

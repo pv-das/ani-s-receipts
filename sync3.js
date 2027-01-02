@@ -89,7 +89,7 @@ $('cgo').onclick=connect;$('cnow').onclick=()=>{patch({dirty:true,err:null});syn
 $('coffb').onclick=()=>{open=true;save(null);show();$('cmsg').textContent='Backup is off and the key was removed from this phone. The records stay here and in the backup folder.'};
 $('cfix').onclick=()=>{document.querySelector('details').open=true;$('cbox').scrollIntoView({block:'center'})};
 /* Visitors see no backup part at all. Five quick taps on the page title open it. This only keeps it out of sight: what protects the records is the key. */
-document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];if(taps.length<5)return;taps=[];open=true;show();document.querySelector('details').open=true;$('cbox').scrollIntoView({block:'center'})});
+document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];if(taps.length<5)return;taps=[];open=true;dispatchEvent(new Event('anis-open'));show();document.querySelector('details').open=true;$('cbox').scrollIntoView({block:'center'})});
 const resume=()=>{const c=cfg();if(c&&!document.hidden&&!['key','public','file'].includes(c.err?.why))sync()};
 addEventListener('online',resume);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});addEventListener('storage',e=>{if(e.key===C)show()});setInterval(resume,60000);
 window.cloudChanged=changed;window.cloudFresh=fresh;show();const wait=setInterval(()=>{if(window.anis){clearInterval(wait);resume()}},200);
