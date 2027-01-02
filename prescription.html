@@ -48,7 +48,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}nav a{color:#fff;text-de
 <label>Prescription<textarea id="ins" rows="9" maxlength="2000" placeholder="Leave empty to write by hand on the printed page"></textarea></label>
 <div class="row"><button class="go" id="save">Save and make PDF</button><button type="button" id="clear">Clear form</button></div>
 </form>
-<div class="pv"><canvas id="cv" width="1240" height="1754" role="img" aria-label="Preview of the prescription"></canvas><p>This is how the page will look, in A4 size. Your signature is added only when you share it.</p></div>
+<div class="pv"><canvas id="cv" width="1240" height="1754" role="img" aria-label="Preview of the prescription"></canvas><p>This is how the page will look, in A4 size.<span id="snote" hidden> Your signature is added only when you share it.</span></p></div>
 </main>
 <style>
 #past{border-top:6px solid var(--blue);padding-block:26px 50px}.top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:12px}.top p{margin:4px 0 0;color:var(--soft)}.top label{flex:0 1 320px}
@@ -135,7 +135,7 @@ async function loadSign(){
   try{sigImg=s?.d&&/^data:image\/png;base64,/.test(s.d)?await picture(s.d):null}catch{sigImg=null}ready={};showSign();
 }
 function showSign(){
-  const on=!!sigImg;$('sbox').hidden=on&&!trial&&!signOpen;/* out of sight once added; five taps on the title bring it back */$('simg').hidden=!on&&!trial;if(trial||on)$('simg').src=trial||sig.d;
+  const on=!!sigImg;$('sbox').hidden=!trial&&!signOpen;$('snote').hidden=!on;/* never shown to visitors; five taps on the title open it */$('simg').hidden=!on&&!trial;if(trial||on)$('simg').src=trial||sig.d;
   $('sok').hidden=$('sno').hidden=!trial;$('sadd').hidden=!!trial;$('sdel').hidden=!!trial||!on;$('sadd').textContent=on?'Change picture':'Add signature picture';
   $('smsg').textContent=trial?'Check that it looks clear. The paper background has been removed.':on?'It is added to the PDF when you share a typed prescription. Pages downloaded to print are left unsigned.':'Add a clear photo of your signature on white paper. It will be added when you share a typed prescription.';
 }
@@ -221,7 +221,7 @@ $('f').addEventListener('submit',async e=>{
   if(!r.name)return bad('name','Please enter the patient name.');
   busy=true;$('save').disabled=true;say('Saving…');
   try{if(editing)await store.put(r);else{delete r.no;await store.create(r)}}catch{busy=false;$('save').disabled=false;return say('The prescription was not saved. Check the internet connection and try again.',1)}
-  editing=null;fill(null);say('The prescription is saved.'+(!r.ins?' The middle is empty, so it will not be signed.':!sigImg?' There is no signature yet. Add it under Settings below.':canShare?' Sharing adds your signature.':''),0,r);scrollTo(0,0);try{if(canShare)await prep(r)}catch{}busy=false;$('save').disabled=false;
+  editing=null;fill(null);say('The prescription is saved.'+(!r.ins?' The middle is empty, so it will not be signed.':!sigImg?'':canShare?' Sharing adds your signature.':''),0,r);scrollTo(0,0);try{if(canShare)await prep(r)}catch{}busy=false;$('save').disabled=false;
 });
 ['name','addr','mob','date','ins'].forEach(i=>$(i).addEventListener('input',()=>{if(i==='date')dateTouched=true;live()}));
 $('clear').onclick=()=>{editing=null;say('');fill(null)};$('again').onclick=()=>last&&send(last);$('share').onclick=()=>last&&share(last);

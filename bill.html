@@ -51,7 +51,7 @@ h1{touch-action:manipulation;-webkit-user-select:none;user-select:none}.per{disp
 <div class="tot"><span>Total</span><output id="tot">₹0</output></div>
 <div class="row"><button class="go" id="save">Save and make PDF</button><button type="button" id="clear">Clear form</button></div>
 </form>
-<div class="pv"><canvas id="cv" width="1240" height="1754" role="img" aria-label="Preview of the bill"></canvas><p>This is how the PDF will look, in A4 size. Your signature is added only when you share it.</p></div>
+<div class="pv"><canvas id="cv" width="1240" height="1754" role="img" aria-label="Preview of the bill"></canvas><p>This is how the PDF will look, in A4 size.<span id="snote" hidden> Your signature is added only when you share it.</span></p></div>
 </main>
 <style>
 #past{border-top:6px solid var(--blue);padding-block:26px 50px}.top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:12px}.top p{margin:4px 0 0;color:var(--soft)}.top label{flex:0 1 320px}
@@ -134,7 +134,7 @@ const signs=r=>!!(sigImg&&!r.cancelled);
 async function loadSign(){
   let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch{}
   if(s?.u===sig?.u&&!!s===!!sig)return;sig=s;ready={};
-  try{sigImg=s?.d&&/^data:image\/png;base64,/.test(s.d)?await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s.d}):null}catch{sigImg=null}ready={};
+  try{sigImg=s?.d&&/^data:image\/png;base64,/.test(s.d)?await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s.d}):null}catch{sigImg=null}ready={};$('snote').hidden=!sigImg;
 }
 async function give(name,blob){
   if(online){const d=await claude.use('downloads');if(!d)throw{code:'unavailable'};await d.save({filename:name,data:blob});return}
